@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caesar Cipher with Animated Diagram</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+        
+        .container {
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #333;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        .result,
+        .step-by-step-result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 18px;
+            min-height: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-direction: column;
+        }
+        
+        .diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin: 20px 0;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(13, 50px);
+            grid-gap: 10px;
+        }
+        
+        .grid .alphabet-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 50px;
+            height: 50px;
+            border: 2px solid #ccc;
+            font-size: 18px;
+            font-weight: bold;
+            transition: background-color 0.5s ease, transform 0.5s ease, opacity 0.5s ease;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+        
+        .alphabet-box.active {
+            background-color: yellow;
+            transform: scale(1.2);
+            opacity: 1;
+        }
+        
+        .shift-visual {
+            display: flex;
+            align-items: center;
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #007bff;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .details {
+            font-size: 18px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .info {
+            margin-bottom: 20px;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        .formula-info {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Caesar Cipher with Animated Diagram</h1>
+        <div class="info">
+            <p>The <strong>Caesar Cipher</strong> is a substitution cipher where each letter in the plaintext is shifted by a fixed number (shift key). The animation below demonstrates how the cipher works step-by-step, showing each shift.</p>
+        </div>
+
+        <label for="inputText">Enter Text:</label>
+        <textarea id="inputText" rows="4" placeholder="Type your text here..."></textarea>
+        <label for="shiftKey">Enter Shift Key:</label>
+        <input type="number" id="shiftKey" placeholder="Enter shift key here...">
+        <button onclick="encryptWithCaesar()">Encrypt with Diagram</button>
+        <button onclick="decryptWithCaesar()">Decrypt with Diagram</button>
+
+        <div class="diagram">
+            <div class="grid" id="grid">
+                <!-- Rectangular grid of alphabet letters will be displayed here -->
+            </div>
+            <div class="shift-visual" id="shift-visual">
+                <!-- Shift direction and result will be shown here -->
+            </div>
+        </div>
+
+        <div class="result" id="result"></div>
+        <!-- Display of the overall result -->
+        <div class="step-by-step-result" id="step-by-step-result"></div>
+        <!-- Display detailed step-by-step results -->
+
+        <div class="formula-info">
+            <h2>Caesar Cipher Formulas</h2>
+            <p>The Caesar cipher uses the following formulas for encryption and decryption:</p>
+            <ul>
+                <li><strong>Encryption:</strong> <br><strong>C = (P + S) mod 26</strong></li>
+                <li><strong>Decryption:</strong> <br><strong>P = (C - S + 26) mod 26</strong></li>
+            </ul>
+            <p><strong>Where:</strong></p>
+            <ul>
+                <li><strong>P</strong> = Position of the plaintext letter (A=0, B=1, ..., Z=25)</li>
+                <li><strong>S</strong> = Shift key (a number between 0 and 25)</li>
+                <li><strong>C</strong> = Position of the ciphertext letter (A=0, B=1, ..., Z=25)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
+        const animationDelay = 1500; // Delay between each step
+
+        // Function to display the alphabet in a rectangular grid
+        function displayAlphabetGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = ''; // Clear previous letters
+
+            alphabet.forEach((char, index) => {
+                const letterDiv = document.createElement('div');
+                letterDiv.classList.add('alphabet-box');
+                letterDiv.innerHTML = char;
+                grid.appendChild(letterDiv);
+            });
+        }
+
+        // Function to encrypt the text using Caesar cipher
+        function encryptWithCaesar() {
+            const inputText = document.getElementById('inputText').value.toUpperCase();
+            const shiftKey = parseInt(document.getElementById('shiftKey').value);
+            if (!inputText || isNaN(shiftKey)) return;
+
+            const resultDiv = document.getElementById('result');
+            const stepByStepDiv = document.getElementById('step-by-step-result');
+            resultDiv.innerHTML = ''; // Clear previous result
+            stepByStepDiv.innerHTML = ''; // Clear previous step-by-step result
+            displayAlphabetGrid(); // Draw the rectangular alphabet grid
+
+            let ciphertext = '';
+
+            // Process each letter
+            for (let i = 0; i < inputText.length; i++) {
+                const plainChar = inputText[i];
+
+                if (alphabet.includes(plainChar)) {
+                    const P = alphabet.indexOf(plainChar); // Position of plaintext letter
+                    const C = (P + shiftKey) % 26; // Caesar cipher encryption formula
+
+                    ciphertext += alphabet[C];
+
+                    // Step-by-step visualization and calculation
+                    setTimeout(() => {
+                        highlightLetters(plainChar, alphabet[C]);
+                        stepByStepDiv.innerHTML += `<div>Plaintext: <span class="plaintext-letter">${plainChar}</span> (${P}), Shift: ${shiftKey} => Ciphertext: <span class="ciphertext-letter">${alphabet[C]}</span> (${C})</div>`;
+                    }, i * animationDelay);
+
+                } else {
+                    ciphertext += plainChar; // Non-alphabet characters remain the same
+                }
+            }
+
+            setTimeout(() => {
+                resultDiv.innerHTML = `Ciphertext: ${ciphertext}`;
+            }, inputText.length * animationDelay);
+        }
+
+        // Function to highlight plaintext and ciphertext letters in the diagram
+        function highlightLetters(plainChar, cipherChar) {
+            const letters = document.querySelectorAll('.alphabet-box');
+            letters.forEach(letter => {
+                letter.classList.remove('active'); // Remove previous highlights
+
+                if (letter.innerHTML === plainChar || letter.innerHTML === cipherChar) {
+                    letter.classList.add('active'); // Highlight current letters
+                }
+            });
+
+            // Update shift visualization
+            const shiftVisual = document.getElementById('shift-visual');
+            const P = alphabet.indexOf(plainChar); // Index of plaintext letter
+            const C = alphabet.indexOf(cipherChar); // Index of ciphertext letter
+            shiftVisual.style.opacity = 1;
+            shiftVisual.innerHTML = `Shift Calculation: ${plainChar}(${P}) + Shift(${C - P}) = ${cipherChar}(${C})`;
+        }
+
+        // Function to decrypt the text using Caesar cipher
+        function decryptWithCaesar() {
+            const inputText = document.getElementById('inputText').value.toUpperCase();
+            const shiftKey = parseInt(document.getElementById('shiftKey').value);
+            if (!inputText || isNaN(shiftKey)) return;
+
+            const resultDiv = document.getElementById('result');
+            const stepByStepDiv = document.getElementById('step-by-step-result');
+            resultDiv.innerHTML = ''; // Clear previous result
+            stepByStepDiv.innerHTML = ''; // Clear previous step-by-step result
+            displayAlphabetGrid(); // Draw the rectangular alphabet grid
+
+            let plaintext = '';
+
+            // Process each letter
+            for (let i = 0; i < inputText.length; i++) {
+                const cipherChar = inputText[i];
+
+                if (alphabet.includes(cipherChar)) {
+                    const C = alphabet.indexOf(cipherChar); // Position of ciphertext letter
+                    const P = (C - shiftKey + 26) % 26; // Caesar cipher decryption formula
+
+                    plaintext += alphabet[P];
+
+                    // Step-by-step visualization
+                    setTimeout(() => {
+                        highlightLetters(alphabet[P], cipherChar);
+                        stepByStepDiv.innerHTML += `<div>Ciphertext: <span class="ciphertext-letter">${cipherChar}</span> => Plaintext: <span class="plaintext-letter">${alphabet[P]}</span></div>`;
+                    }, i * animationDelay);
+
+                } else {
+                    plaintext += cipherChar; // Non-alphabet characters remain the same
+                }
+            }
+
+            setTimeout(() => {
+                resultDiv.innerHTML = `Plaintext: ${plaintext}`;
+            }, inputText.length * animationDelay);
+        }
+
+        // Initial setup - display the alphabet grid
+        displayAlphabetGrid();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vigenère Cipher Diagram with Enhanced Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+        
+        .container {
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #333;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #218838;
+        }
+        
+        .result,
+        .step-by-step-result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 18px;
+            min-height: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-direction: column;
+        }
+        
+        .diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin: 20px 0;
+        }
+        
+        .circle {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .circle .alphabet-letter {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 16px;
+            transition: transform 0.5s ease, background-color 0.5s ease, opacity 0.5s ease;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .circle .alphabet-number {
+            position: absolute;
+            font-size: 12px;
+            top: 25px;
+            /* Small adjustment to move the number slightly below the letter */
+        }
+        
+        .alphabet-letter.active {
+            background-color: yellow;
+            transform: scale(1.3);
+        }
+        
+        .plaintext-letter {
+            color: #007bff;
+        }
+        
+        .keyword-letter {
+            color: #dc3545;
+        }
+        
+        .ciphertext-letter {
+            color: #28a745;
+        }
+        
+        .shift-visual {
+            display: flex;
+            align-items: center;
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #28a745;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .details {
+            font-size: 18px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .info {
+            margin-bottom: 20px;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        .formula-info {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        th {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Vigenère Cipher Diagram with Enhanced Animation</h1>
+        <div class="info">
+            <p>The <strong>Vigenère Cipher</strong> is a method of encrypting text by using a keyword. Each letter in the plaintext is shifted by the corresponding letter in the keyword, which repeats as necessary. This diagram helps visualize how each letter
+                in the plaintext is transformed into ciphertext based on the keyword.</p>
+        </div>
+
+        <label for="inputText">Enter Text:</label>
+        <textarea id="inputText" rows="4" placeholder="Type your text here..."></textarea>
+        <label for="keyword">Enter Keyword:</label>
+        <input type="text" id="keyword" placeholder="Enter keyword here...">
+        <button onclick="encryptWithVigenere()">Encrypt with Diagram</button>
+        <button onclick="decryptWithVigenere()">Decrypt with Diagram</button>
+
+        <div class="diagram">
+            <div class="circle" id="circle">
+                <!-- Circular alphabet letters will be displayed here -->
+            </div>
+            <div class="shift-visual" id="shift-visual">
+                <!-- Shift direction and result will be shown here -->
+            </div>
+        </div>
+
+        <div class="result" id="result"></div>
+        <!-- Display of the overall result -->
+        <div class="step-by-step-result" id="step-by-step-result"></div>
+        <!-- Display detailed step-by-step results -->
+
+        <div class="formula-info">
+            <h2>Vigenère Cipher Formulas</h2>
+            <p>The Vigenère cipher uses the following formulas for encryption and decryption:</p>
+            <ul>
+                <li><strong>Encryption:</strong> <br><strong>C = (P + K) mod 26</strong></li>
+                <li><strong>Decryption:</strong> <br><strong>P = (C - K + 26) mod 26</strong></li>
+            </ul>
+            <p><strong>Where:</strong></p>
+            <ul>
+                <li><strong>P</strong> = Position of the plaintext letter (A=0, B=1, ..., Z=25)</li>
+                <li><strong>K</strong> = Position of the keyword letter (A=0, B=1, ..., Z=25)</li>
+                <li><strong>C</strong> = Position of the ciphertext letter (A=0, B=1, ..., Z=25)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
+        const animationDelay = 1500; // Delay between each step
+
+        // Function to repeat the keyword to match the length of the plaintext
+        function repeatKeyword(plaintext, keyword) {
+            let repeatedKeyword = '';
+            for (let i = 0, j = 0; i < plaintext.length; i++) {
+                if (alphabet.includes(plaintext[i])) {
+                    repeatedKeyword += keyword[j % keyword.length].toUpperCase();
+                    j++;
+                } else {
+                    repeatedKeyword += plaintext[i]; // Keep non-alphabet characters unchanged
+                }
+            }
+            return repeatedKeyword;
+        }
+
+        // Function to display the alphabet in a circular diagram with numbers inside
+        function displayCircularAlphabet() {
+            const circle = document.getElementById('circle');
+            circle.innerHTML = ''; // Clear previous letters
+
+            const radius = 120; // Radius of the circle
+            const angleStep = (2 * Math.PI) / alphabet.length; // Divide 360 degrees by the number of letters
+            const centerX = 150; // Center point X
+            const centerY = 150; // Center point Y
+
+            alphabet.forEach((char, index) => {
+                const angle = index * angleStep;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+
+                // Create letter element
+                const letterDiv = document.createElement('div');
+                letterDiv.classList.add('alphabet-letter');
+                letterDiv.innerHTML = char;
+                letterDiv.style.left = `${x - 20}px`; // Adjust based on circle size and letter size
+                letterDiv.style.top = `${y - 20}px`; // Adjust based on circle size and letter size
+
+                // Create number element (e.g., A=0)
+                const numberDiv = document.createElement('div');
+                numberDiv.classList.add('alphabet-number');
+                numberDiv.innerHTML = index;
+                numberDiv.style.left = `${x - 10}px`; // Adjust position relative to the letter
+                numberDiv.style.top = `${y + 10}px`; // Display below the letter
+
+                circle.appendChild(letterDiv);
+                circle.appendChild(numberDiv);
+            });
+        }
+
+        // Function to encrypt the text using Vigenère cipher
+        function encryptWithVigenere() {
+            const inputText = document.getElementById('inputText').value.toUpperCase();
+            const keyword = document.getElementById('keyword').value.toUpperCase();
+            if (!inputText || !keyword) return;
+
+            const resultDiv = document.getElementById('result');
+            const stepByStepDiv = document.getElementById('step-by-step-result');
+            resultDiv.innerHTML = ''; // Clear previous result
+            stepByStepDiv.innerHTML = ''; // Clear previous step-by-step result
+            displayCircularAlphabet(); // Draw the circular alphabet
+
+            const repeatedKeyword = repeatKeyword(inputText, keyword);
+            let ciphertext = '';
+
+            // Process each letter
+            for (let i = 0; i < inputText.length; i++) {
+                const plainChar = inputText[i];
+                const keyChar = repeatedKeyword[i];
+
+                if (alphabet.includes(plainChar)) {
+                    const P = alphabet.indexOf(plainChar); // Position of plaintext letter
+                    const K = alphabet.indexOf(keyChar); // Position of keyword letter
+                    const C = (P + K) % 26; // Cipher formula
+
+                    ciphertext += alphabet[C];
+
+                    // Step-by-step visualization and calculation
+                    setTimeout(() => {
+                        highlightLetters(plainChar, keyChar, alphabet[C]);
+                        stepByStepDiv.innerHTML += `<div>Plaintext: <span class="plaintext-letter">${plainChar}</span> (${P}), Keyword: <span class="keyword-letter">${keyChar}</span> (${K}) => Ciphertext: <span class="ciphertext-letter">${alphabet[C]}</span> (${C})</div>`;
+                    }, i * animationDelay);
+
+                } else {
+                    ciphertext += plainChar; // Non-alphabet characters remain the same
+                }
+            }
+
+            setTimeout(() => {
+                resultDiv.innerHTML = `Ciphertext: ${ciphertext}`;
+            }, inputText.length * animationDelay);
+        }
+
+        // Function to highlight plaintext, keyword, and ciphertext letters in the diagram
+        function highlightLetters(plainChar, keyChar, cipherChar) {
+            const letters = document.querySelectorAll('.alphabet-letter');
+            letters.forEach(letter => {
+                letter.classList.remove('active'); // Remove previous highlights
+
+                if (letter.innerHTML === plainChar || letter.innerHTML === keyChar || letter.innerHTML === cipherChar) {
+                    letter.classList.add('active'); // Highlight current letters
+                    letter.style.opacity = 1; // Ensure the letter is visible
+                } else {
+                    letter.style.opacity = 0.5; // Dim other letters
+                }
+            });
+
+            // Update shift visualization with the sum of indexes
+            const shiftVisual = document.getElementById('shift-visual');
+            const P = alphabet.indexOf(plainChar); // Index of plaintext letter
+            const K = alphabet.indexOf(keyChar); // Index of keyword letter
+            const C = (P + K) % 26; // Cipher formula result
+            shiftVisual.style.opacity = 1;
+            shiftVisual.innerHTML = `Shift Calculation: ${plainChar}(${P}) + ${keyChar}(${K}) = ${cipherChar}(${C})`;
+        }
+
+        // Function to decrypt the text using Vigenère cipher
+        function decryptWithVigenere() {
+            const inputText = document.getElementById('inputText').value.toUpperCase();
+            const keyword = document.getElementById('keyword').value.toUpperCase();
+            if (!inputText || !keyword) return;
+
+            const resultDiv = document.getElementById('result');
+            const stepByStepDiv = document.getElementById('step-by-step-result');
+            resultDiv.innerHTML = ''; // Clear previous result
+            stepByStepDiv.innerHTML = ''; // Clear previous step-by-step result
+            displayCircularAlphabet(); // Draw the circular alphabet
+
+            const repeatedKeyword = repeatKeyword(inputText, keyword);
+            let plaintext = '';
+
+            // Process each letter
+            for (let i = 0; i < inputText.length; i++) {
+                const cipherChar = inputText[i];
+                const keyChar = repeatedKeyword[i];
+
+                if (alphabet.includes(cipherChar)) {
+                    const C = alphabet.indexOf(cipherChar); // Position of ciphertext letter
+                    const K = alphabet.indexOf(keyChar); // Position of keyword letter
+                    const P = (C - K + 26) % 26; // Decryption formula
+
+                    plaintext += alphabet[P];
+
+                    // Step-by-step visualization
+                    setTimeout(() => {
+                        highlightLetters(alphabet[P], keyChar, cipherChar);
+                        stepByStepDiv.innerHTML += `<div>Ciphertext: <span class="ciphertext-letter">${cipherChar}</span>, Keyword: <span class="keyword-letter">${keyChar}</span> => Plaintext: <span class="plaintext-letter">${alphabet[P]}</span></div>`;
+                    }, i * animationDelay);
+
+                } else {
+                    plaintext += cipherChar; // Non-alphabet characters remain the same
+                }
+            }
+
+            setTimeout(() => {
+                resultDiv.innerHTML = `Plaintext: ${plaintext}`;
+            }, inputText.length * animationDelay);
+        }
+
+        // Initial setup - display the alphabet circle
+        displayCircularAlphabet();
+    </script>
+
+</body>
+
+</html>

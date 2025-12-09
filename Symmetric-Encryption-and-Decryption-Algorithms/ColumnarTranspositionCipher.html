@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Columnar Transposition Cipher with Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+        
+        .container {
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #333;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        .result,
+        .step-by-step-result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 18px;
+            min-height: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-direction: column;
+        }
+        
+        .diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin: 20px 0;
+        }
+        
+        .grid {
+            display: grid;
+            gap: 5px;
+            margin-top: 20px;
+        }
+        
+        .grid-cell {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #007bff;
+            font-weight: bold;
+            font-size: 16px;
+            transition: transform 0.5s ease, background-color 0.5s ease;
+            cursor: pointer;
+        }
+        
+        .highlight {
+            background-color: yellow;
+            transform: scale(1.1);
+        }
+        
+        .column-order {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            color: #28a745;
+        }
+        
+        .info {
+            margin-bottom: 20px;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Columnar Transposition Cipher with Animation</h1>
+        <div class="info">
+            <p>The <strong>Columnar Transposition Cipher</strong> is a method of encrypting text by arranging the plaintext into a grid of fixed column width based on a keyword and reading the columns in a specific order determined by the keyword letters.</p>
+        </div>
+
+        <label for="inputText">Enter Text:</label>
+        <textarea id="inputText" rows="4" placeholder="Type your text here..."></textarea>
+        <label for="keyword">Enter Keyword:</label>
+        <input type="text" id="keyword" placeholder="Enter keyword here...">
+        <button onclick="encryptWithColumnarTransposition()">Encrypt with Diagram</button>
+        <button onclick="decryptWithColumnarTransposition()">Decrypt with Diagram</button>
+
+        <div class="diagram">
+            <div class="grid" id="grid"></div>
+            <div class="column-order" id="column-order"></div>
+        </div>
+
+        <div class="result" id="result"></div>
+        <div class="step-by-step-result" id="step-by-step-result"></div>
+    </div>
+
+    <script>
+        const animationDelay = 1500;
+
+        // Function to create grid structure for visualization
+        function createGrid(text, columns) {
+            const gridContainer = document.getElementById('grid');
+            gridContainer.innerHTML = '';
+            const rows = Math.ceil(text.length / columns);
+            gridContainer.style.gridTemplateColumns = `repeat(${columns}, 40px)`;
+            text.split('').forEach(char => {
+                const cell = document.createElement('div');
+                cell.classList.add('grid-cell');
+                cell.innerText = char;
+                gridContainer.appendChild(cell);
+            });
+
+            // Fill empty cells if text does not complete the grid
+            for (let i = 0; i < rows * columns - text.length; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.classList.add('grid-cell');
+                gridContainer.appendChild(emptyCell);
+            }
+        }
+
+        // Function to determine column order based on keyword
+        function getColumnOrder(keyword) {
+            const order = keyword.toUpperCase().split('').map((char, index) => ({
+                char,
+                index
+            }));
+            order.sort((a, b) => a.char.localeCompare(b.char));
+            return order.map(item => item.index);
+        }
+
+        // Function to encrypt with Columnar Transposition
+        function encryptWithColumnarTransposition() {
+            const inputText = document.getElementById('inputText').value.replace(/\s+/g, '').toUpperCase();
+            const keyword = document.getElementById('keyword').value.toUpperCase();
+            if (!inputText || !keyword) return;
+
+            const columns = keyword.length;
+            createGrid(inputText, columns);
+            const columnOrder = getColumnOrder(keyword);
+            const gridCells = Array.from(document.querySelectorAll('.grid-cell'));
+
+            // Display column order for reference
+            document.getElementById('column-order').innerHTML = `Column order: ${columnOrder.map(i => keyword[i]).join(', ')}`;
+
+            let ciphertext = '';
+
+            // Animate each column in order
+            columnOrder.forEach((colIndex, step) => {
+                setTimeout(() => {
+                    for (let row = 0; row < Math.ceil(inputText.length / columns); row++) {
+                        const cellIndex = row * columns + colIndex;
+                        if (gridCells[cellIndex].innerText) {
+                            gridCells[cellIndex].classList.add('highlight');
+                            ciphertext += gridCells[cellIndex].innerText;
+                        }
+                    }
+
+                    // Append each step-by-step result
+                    document.getElementById('step-by-step-result').innerHTML += `<div>Column ${keyword[colIndex]}: ${ciphertext}</div>`;
+                }, step * animationDelay);
+            });
+
+            setTimeout(() => {
+                document.getElementById('result').innerHTML = `Ciphertext: ${ciphertext}`;
+            }, columnOrder.length * animationDelay);
+        }
+
+        // Function to decrypt Columnar Transposition Cipher
+        function decryptWithColumnarTransposition() {
+            const ciphertext = document.getElementById('inputText').value.replace(/\s+/g, '').toUpperCase();
+            const keyword = document.getElementById('keyword').value.toUpperCase();
+            if (!ciphertext || !keyword) return;
+
+            const columns = keyword.length;
+            const rows = Math.ceil(ciphertext.length / columns);
+            const columnOrder = getColumnOrder(keyword);
+            const decryptedTextArray = new Array(rows * columns).fill('');
+
+            let currentIndex = 0;
+
+            // Fill columns in the order to get back the plaintext
+            columnOrder.forEach(colIndex => {
+                for (let row = 0; row < rows; row++) {
+                    const cellIndex = row * columns + colIndex;
+                    if (currentIndex < ciphertext.length) {
+                        decryptedTextArray[cellIndex] = ciphertext[currentIndex++];
+                    }
+                }
+            });
+
+            createGrid(decryptedTextArray.join(''), columns);
+
+            setTimeout(() => {
+                document.getElementById('result').innerHTML = `Plaintext: ${decryptedTextArray.join('')}`;
+            }, columnOrder.length * animationDelay);
+        }
+    </script>
+
+</body>
+
+</html>

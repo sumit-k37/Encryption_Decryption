@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One-Time Pad Cipher Diagram with Enhanced Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+        
+        .container {
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #333;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #218838;
+        }
+        
+        .result,
+        .step-by-step-result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 18px;
+            min-height: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-direction: column;
+        }
+        
+        .diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin: 20px 0;
+        }
+        
+        .rectangle {
+            display: grid;
+            grid-template-columns: repeat(13, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            max-width: 600px;
+        }
+        
+        .rectangle .alphabet-letter {
+            padding: 10px;
+            border: 2px solid #ccc;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            transition: transform 0.5s ease, background-color 0.5s ease, opacity 0.5s ease;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .plaintext-letter {
+            color: #007bff;
+        }
+        
+        .keyword-letter {
+            color: #dc3545;
+        }
+        
+        .ciphertext-letter {
+            color: #28a745;
+        }
+        
+        .shift-visual {
+            display: flex;
+            align-items: center;
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #28a745;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .details {
+            font-size: 18px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .info {
+            margin-bottom: 20px;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        .formula-info {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>One-Time Pad Cipher Diagram with Enhanced Animation</h1>
+        <div class="info">
+            <p>The <strong>One-Time Pad Cipher</strong> is an encryption method that uses a key (pad) that is as long as the plaintext, and each letter in the plaintext is shifted by the corresponding letter in the key. The key is used only once, and the
+                cipher is theoretically unbreakable when the key is random.</p>
+        </div>
+
+        <label for="inputText">Enter Text:</label>
+        <textarea id="inputText" rows="4" placeholder="Type your text here..."></textarea>
+        <label for="keyword">Random Key (OTP):</label>
+        <input type="text" id="keyword" placeholder="Randomly generated key..." readonly>
+        <button onclick="generateKey()">Generate Key</button>
+        <button onclick="encryptWithOTP()">Encrypt with OTP</button>
+        <button onclick="decryptWithOTP()">Decrypt with OTP</button>
+
+        <div class="diagram">
+            <div class="rectangle" id="rectangle">
+                <!-- Alphabet letters in a rectangular box -->
+            </div>
+            <div class="shift-visual" id="shift-visual">
+                <!-- Shift direction and result will be shown here -->
+            </div>
+        </div>
+
+        <div class="result" id="result"></div>
+        <!-- Display of the overall result -->
+        <div class="step-by-step-result" id="step-by-step-result"></div>
+        <!-- Display detailed step-by-step results -->
+
+        <div class="formula-info">
+            <h2>One-Time Pad Cipher Formulas</h2>
+            <p>The One-Time Pad cipher uses the following formulas for encryption and decryption:</p>
+            <ul>
+                <li><strong>Encryption:</strong> <br><strong>C = (P + K) mod 26</strong></li>
+                <li><strong>Decryption:</strong> <br><strong>P = (C - K + 26) mod 26</strong></li>
+            </ul>
+            <p><strong>Where:</strong></p>
+            <ul>
+                <li><strong>P</strong> = Position of the plaintext letter (A=0, B=1, ..., Z=25)</li>
+                <li><strong>K</strong> = Position of the key letter (A=0, B=1, ..., Z=25)</li>
+                <li><strong>C</strong> = Position of the ciphertext letter (A=0, B=1, ..., Z=25)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
+        const animationDelay = 1500; // Delay between each step
+
+        // Function to generate a random key (as long as the plaintext)
+        function generateKey() {
+            const inputText = document.getElementById('inputText').value.toUpperCase();
+            let randomKey = '';
+            for (let i = 0; i < inputText.length; i++) {
+                if (alphabet.includes(inputText[i])) {
+                    randomKey += alphabet[Math.floor(Math.random() * 26)];
+                } else {
+                    randomKey += inputText[i]; // Keep non-alphabet characters unchanged
+                }
+            }
+            document.getElementById('keyword').value = randomKey;
+        }
+
+        // Function to display the alphabet in a rectangular box
+        function displayRectangularAlphabet() {
+            const rectangle = document.getElementById('rectangle');
+            rectangle.innerHTML = ''; // Clear previous letters
+
+            alphabet.forEach((char, index) => {
+                // Create letter element
+                const letterDiv = document.createElement('div');
+                letterDiv.classList.add('alphabet-letter');
+                letterDiv.innerHTML = char;
+
+                rectangle.appendChild(letterDiv);
+            });
+        }
+
+        // Function to encrypt the text using One-Time Pad cipher
+        function encryptWithOTP() {
+            const inputText = document.getElementById('inputText').value.toUpperCase();
+            const key = document.getElementById('keyword').value.toUpperCase();
+            if (!inputText || !key) return;
+
+            const resultDiv = document.getElementById('result');
+            const stepByStepDiv = document.getElementById('step-by-step-result');
+            resultDiv.innerHTML = ''; // Clear previous result
+            stepByStepDiv.innerHTML = ''; // Clear previous step-by-step result
+            displayRectangularAlphabet(); // Draw the rectangular alphabet
+
+            let ciphertext = '';
+
+            // Process each letter
+            for (let i = 0; i < inputText.length; i++) {
+                const plainChar = inputText[i];
+                const keyChar = key[i];
+
+                if (alphabet.includes(plainChar)) {
+                    const P = alphabet.indexOf(plainChar); // Position of plaintext letter
+                    const K = alphabet.indexOf(keyChar); // Position of key letter
+                    const C = (P + K) % 26; // Cipher formula
+
+                    ciphertext += alphabet[C];
+
+                    // Step-by-step visualization and calculation
+                    setTimeout(() => {
+                        highlightLetters(plainChar, keyChar, alphabet[C]);
+                        stepByStepDiv.innerHTML += `<div>Plaintext: <span class="plaintext-letter">${plainChar}</span> (${P}), Key: <span class="keyword-letter">${keyChar}</span> (${K}) => Ciphertext: <span class="ciphertext-letter">${alphabet[C]}</span> (${C})</div>`;
+                    }, i * animationDelay);
+
+                } else {
+                    ciphertext += plainChar; // Non-alphabet characters remain the same
+                }
+            }
+
+            setTimeout(() => {
+                resultDiv.innerHTML = `Ciphertext: ${ciphertext}`;
+            }, inputText.length * animationDelay);
+        }
+
+        // Function to highlight plaintext, key, and ciphertext letters in the diagram
+        function highlightLetters(plainChar, keyChar, cipherChar) {
+            const letters = document.querySelectorAll('.alphabet-letter');
+            letters.forEach(letter => {
+                letter.classList.remove('active'); // Remove previous highlights
+
+                if (letter.innerHTML === plainChar || letter.innerHTML === keyChar || letter.innerHTML === cipherChar) {
+                    letter.classList.add('active'); // Highlight current letters
+                    letter.style.opacity = 1; // Ensure the letter is visible
+                } else {
+                    letter.style.opacity = 0.5; // Dim other letters
+                }
+            });
+
+            // Update shift visualization with the sum of indexes
+            const shiftVisual = document.getElementById('shift-visual');
+            const P = alphabet.indexOf(plainChar); // Index of plaintext letter
+            const K = alphabet.indexOf(keyChar); // Index of key letter
+            const C = (P + K) % 26; // Cipher formula result
+            shiftVisual.style.opacity = 1;
+            shiftVisual.innerHTML = `Shift Calculation: ${plainChar}(${P}) + ${keyChar}(${K}) = ${cipherChar}(${C})`;
+        }
+
+        // Function to decrypt the text using One-Time Pad cipher
+        function decryptWithOTP() {
+            const inputText = document.getElementById('inputText').value.toUpperCase();
+            const key = document.getElementById('keyword').value.toUpperCase();
+            if (!inputText || !key) return;
+
+            const resultDiv = document.getElementById('result');
+            const stepByStepDiv = document.getElementById('step-by-step-result');
+            resultDiv.innerHTML = ''; // Clear previous result
+            stepByStepDiv.innerHTML = ''; // Clear previous step-by-step result
+            displayRectangularAlphabet(); // Draw the rectangular alphabet
+
+            let plaintext = '';
+
+            // Process each letter
+            for (let i = 0; i < inputText.length; i++) {
+                const cipherChar = inputText[i];
+                const keyChar = key[i];
+
+                if (alphabet.includes(cipherChar)) {
+                    const C = alphabet.indexOf(cipherChar); // Position of ciphertext letter
+                    const K = alphabet.indexOf(keyChar); // Position of key letter
+                    const P = (C - K + 26) % 26; // Decryption formula
+
+                    plaintext += alphabet[P];
+
+                    // Step-by-step visualization
+                    setTimeout(() => {
+                        highlightLetters(alphabet[P], keyChar, cipherChar);
+                        stepByStepDiv.innerHTML += `<div>Ciphertext: <span class="ciphertext-letter">${cipherChar}</span>, Key: <span class="keyword-letter">${keyChar}</span> => Plaintext: <span class="plaintext-letter">${alphabet[P]}</span></div>`;
+                    }, i * animationDelay);
+
+                } else {
+                    plaintext += cipherChar; // Non-alphabet characters remain the same
+                }
+            }
+
+            setTimeout(() => {
+                resultDiv.innerHTML = `Plaintext: ${plaintext}`;
+            }, inputText.length * animationDelay);
+        }
+
+        // Initial setup - display the rectangular alphabet
+        displayRectangularAlphabet();
+    </script>
+
+</body>
+
+</html>

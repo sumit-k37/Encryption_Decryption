@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monoalphabetic Cipher with Encryption and Decryption</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+        
+        .container {
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #333;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        .result,
+        .step-by-step-result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 18px;
+            min-height: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-direction: column;
+        }
+        
+        .diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin: 20px 0;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .grid .cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+        
+        .cell.highlight {
+            background-color: yellow;
+            transform: scale(1.2);
+        }
+        
+        .plaintext-letter {
+            color: #007bff;
+        }
+        
+        .ciphertext-letter {
+            color: #28a745;
+            /* Green color for ciphertext letters */
+        }
+        
+        .details {
+            font-size: 18px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .info {
+            margin-bottom: 20px;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        .formula-visual {
+            font-size: 20px;
+            font-weight: bold;
+            color: #28a745;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Monoalphabetic Cipher with Encryption and Decryption</h1>
+        <div class="info">
+            <p>A <strong>Monoalphabetic Cipher</strong> substitutes each letter in the plaintext with a corresponding letter from a substitution alphabet. The diagram below helps visualize how each letter is mapped to its corresponding substitution in a
+                fixed manner.</p>
+        </div>
+
+        <label for="inputText">Enter Text:</label>
+        <textarea id="inputText" rows="4" placeholder="Type your text here..."></textarea>
+        <button onclick="encryptWithMonoalphabetic()">Encrypt with Diagram</button>
+        <button onclick="decryptWithMonoalphabetic()">Decrypt with Diagram</button>
+
+        <div class="diagram">
+            <div class="grid" id="cipher-grid">
+                <!-- Alphabet grid will be displayed here -->
+            </div>
+            <div class="formula-visual" id="formula-visual">
+                <!-- Formula will be displayed here -->
+            </div>
+        </div>
+
+        <div class="result" id="result"></div>
+        <!-- Display of the overall result -->
+        <div class="step-by-step-result" id="step-by-step-result"></div>
+        <!-- Display detailed step-by-step results -->
+    </div>
+
+    <script>
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
+        const substitutionAlphabet = "QWERTYUIOPLKJHGFDSAZXCVBNM".split(''); // Example of a substitution alphabet
+        const animationDelay = 1500; // Delay between each step
+
+        // Function to display the alphabet and substitution alphabet in a grid
+        function displayAlphabetGrid() {
+            const cipherGrid = document.getElementById('cipher-grid');
+            cipherGrid.innerHTML = ''; // Clear previous letters
+
+            alphabet.forEach((char, index) => {
+                // Create plaintext alphabet cell
+                const plaintextCell = document.createElement('div');
+                plaintextCell.classList.add('cell');
+                plaintextCell.innerHTML = char;
+
+                // Create substitution alphabet cell
+                const cipherCell = document.createElement('div');
+                cipherCell.classList.add('cell');
+                cipherCell.innerHTML = substitutionAlphabet[index];
+
+                // Append both cells to the grid
+                cipherGrid.appendChild(plaintextCell);
+                cipherGrid.appendChild(cipherCell);
+            });
+        }
+
+        // Function to encrypt the text using Monoalphabetic Cipher
+        function encryptWithMonoalphabetic() {
+            const inputText = document.getElementById('inputText').value.toUpperCase();
+            if (!inputText) return;
+
+            const resultDiv = document.getElementById('result');
+            const stepByStepDiv = document.getElementById('step-by-step-result');
+            const formulaVisual = document.getElementById('formula-visual');
+            resultDiv.innerHTML = ''; // Clear previous result
+            stepByStepDiv.innerHTML = ''; // Clear previous step-by-step result
+            formulaVisual.style.opacity = 0; // Reset formula visibility
+            displayAlphabetGrid(); // Draw the alphabet grid
+
+            let ciphertext = '';
+
+            // Process each letter
+            for (let i = 0; i < inputText.length; i++) {
+                const plainChar = inputText[i];
+                const plainIndex = alphabet.indexOf(plainChar);
+
+                if (plainIndex !== -1) {
+                    const cipherChar = substitutionAlphabet[plainIndex];
+                    ciphertext += cipherChar;
+
+                    // Step-by-step visualization and calculation
+                    setTimeout(() => {
+                        highlightCells(plainChar, cipherChar);
+                        stepByStepDiv.innerHTML += `<div>Plaintext: <span class="plaintext-letter">${plainChar}</span> => Ciphertext: <span class="ciphertext-letter">${cipherChar}</span></div>`;
+
+                        // Display formula in animation
+                        formulaVisual.style.opacity = 1;
+                        formulaVisual.innerHTML = `${plainChar} → ${cipherChar}`;
+                    }, i * animationDelay);
+
+                } else {
+                    ciphertext += plainChar; // Non-alphabet characters remain the same
+                }
+            }
+
+            setTimeout(() => {
+                resultDiv.innerHTML = `Ciphertext: ${ciphertext}`;
+            }, inputText.length * animationDelay);
+        }
+
+        // Function to decrypt the text using Monoalphabetic Cipher
+        function decryptWithMonoalphabetic() {
+            const inputText = document.getElementById('inputText').value.toUpperCase();
+            if (!inputText) return;
+
+            const resultDiv = document.getElementById('result');
+            const stepByStepDiv = document.getElementById('step-by-step-result');
+            const formulaVisual = document.getElementById('formula-visual');
+            resultDiv.innerHTML = ''; // Clear previous result
+            stepByStepDiv.innerHTML = ''; // Clear previous step-by-step result
+            formulaVisual.style.opacity = 0; // Reset formula visibility
+            displayAlphabetGrid(); // Draw the alphabet grid
+
+            let plaintext = '';
+
+            // Process each letter
+            for (let i = 0; i < inputText.length; i++) {
+                const cipherChar = inputText[i];
+                const cipherIndex = substitutionAlphabet.indexOf(cipherChar);
+
+                if (cipherIndex !== -1) {
+                    const plainChar = alphabet[cipherIndex];
+                    plaintext += plainChar;
+
+                    // Step-by-step visualization and calculation
+                    setTimeout(() => {
+                        highlightCells(plainChar, cipherChar);
+                        stepByStepDiv.innerHTML += `<div>Ciphertext: <span class="ciphertext-letter">${cipherChar}</span> => Plaintext: <span class="plaintext-letter">${plainChar}</span></div>`;
+
+                        // Display formula in animation
+                        formulaVisual.style.opacity = 1;
+                        formulaVisual.innerHTML = `${cipherChar} → ${plainChar}`;
+                    }, i * animationDelay);
+
+                } else {
+                    plaintext += cipherChar; // Non-alphabet characters remain the same
+                }
+            }
+
+            setTimeout(() => {
+                resultDiv.innerHTML = `Plaintext: ${plaintext}`;
+            }, inputText.length * animationDelay);
+        }
+
+        // Function to highlight plaintext and ciphertext letters in the grid
+        function highlightCells(plainChar, cipherChar) {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                cell.classList.remove('highlight'); // Remove previous highlights
+
+                if (cell.innerHTML === plainChar || cell.innerHTML === cipherChar) {
+                    cell.classList.add('highlight'); // Highlight current letters
+                }
+            });
+        }
+
+        // Initial setup - display the alphabet grid
+        displayAlphabetGrid();
+    </script>
+
+</body>
+
+</html>

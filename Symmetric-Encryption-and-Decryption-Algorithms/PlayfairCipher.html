@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playfair Cipher Diagram with Enhanced Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+        
+        .container {
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #333;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #218838;
+        }
+        
+        .result,
+        .step-by-step-result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 18px;
+            min-height: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-direction: column;
+        }
+        
+        .diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin: 20px 0;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 60px);
+            grid-template-rows: repeat(5, 60px);
+            gap: 10px;
+        }
+        
+        .grid-cell {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 20px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            transition: transform 0.5s ease, background-color 0.5s ease, opacity 0.5s ease;
+            cursor: pointer;
+        }
+        
+        .grid-cell.active {
+            background-color: #ffd54f;
+            transform: scale(1.3) rotate(5deg);
+        }
+        
+        .grid-cell.transitioned {
+            animation: highlightFade 0.6s ease-in-out forwards;
+        }
+        /* Keyframes for highlight animation */
+        
+        @keyframes highlightFade {
+            0% {
+                transform: scale(1.3) rotate(5deg);
+                background-color: #ffd54f;
+            }
+            100% {
+                transform: scale(1);
+                background-color: #fff;
+            }
+        }
+        
+        .plaintext-letter {
+            color: #007bff;
+        }
+        
+        .keyword-letter {
+            color: #dc3545;
+        }
+        
+        .ciphertext-letter {
+            color: #28a745;
+        }
+        
+        .details {
+            font-size: 18px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .info {
+            margin-bottom: 20px;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        .formula-info {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        th {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Playfair Cipher Diagram with Enhanced Animation</h1>
+        <div class="info">
+            <p>The <strong>Playfair Cipher</strong> encrypts pairs of letters using a 5x5 grid of letters generated from a keyword. This visualization demonstrates how each pair of plaintext letters is mapped to ciphertext letters based on the grid.</p>
+        </div>
+
+        <label for="inputText">Enter Text:</label>
+        <textarea id="inputText" rows="4" placeholder="Type your text here..."></textarea>
+        <label for="keyword">Enter Keyword:</label>
+        <input type="text" id="keyword" placeholder="Enter keyword here...">
+        <button onclick="encryptWithPlayfair()">Encrypt with Diagram</button>
+        <button onclick="decryptWithPlayfair()">Decrypt with Diagram</button>
+
+        <div class="diagram">
+            <div class="grid" id="grid">
+                <!-- 5x5 Grid for Playfair Cipher -->
+            </div>
+        </div>
+
+        <div class="result" id="result"></div>
+        <div class="step-by-step-result" id="step-by-step-result"></div>
+
+        <div class="formula-info">
+            <h2>Playfair Cipher Rules</h2>
+            <p>For each pair of letters:</p>
+            <ul>
+                <li>If both letters are in the same row, replace them with the letters to their right (wrap around).</li>
+                <li>If both letters are in the same column, replace them with the letters below them (wrap around).</li>
+                <li>If the letters are not in the same row or column, replace them with the letters in the same row but in the other letter's column.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ".split('');
+        const gridSize = 5;
+        const animationDelay = 1500;
+
+        function createGrid(keyword) {
+            const grid = [];
+            const used = new Set();
+
+            keyword.toUpperCase().split('').forEach(letter => {
+                if (!used.has(letter) && letter !== 'J') {
+                    grid.push(letter);
+                    used.add(letter);
+                }
+            });
+
+            alphabet.forEach(letter => {
+                if (!used.has(letter)) {
+                    grid.push(letter);
+                    used.add(letter);
+                }
+            });
+
+            return grid;
+        }
+
+        function displayGrid(grid) {
+            const gridDiv = document.getElementById('grid');
+            gridDiv.innerHTML = '';
+
+            grid.forEach(letter => {
+                const cell = document.createElement('div');
+                cell.classList.add('grid-cell');
+                cell.innerHTML = letter;
+                gridDiv.appendChild(cell);
+            });
+        }
+
+        function encryptWithPlayfair() {
+            const inputText = document.getElementById('inputText').value.toUpperCase().replace(/J/g, 'I');
+            const keyword = document.getElementById('keyword').value.toUpperCase();
+            if (!inputText || !keyword) return;
+
+            const grid = createGrid(keyword);
+            displayGrid(grid);
+
+            const resultDiv = document.getElementById('result');
+            const stepByStepDiv = document.getElementById('step-by-step-result');
+            resultDiv.innerHTML = '';
+            stepByStepDiv.innerHTML = '';
+
+            const digraphs = createDigraphs(inputText);
+            let ciphertext = '';
+
+            digraphs.forEach((pair, index) => {
+                const [char1, char2] = pair;
+                const pos1 = findPosition(char1, grid);
+                const pos2 = findPosition(char2, grid);
+
+                let encryptedPair;
+
+                if (pos1.row === pos2.row) {
+                    encryptedPair = [
+                        grid[pos1.row * gridSize + (pos1.col + 1) % gridSize],
+                        grid[pos2.row * gridSize + (pos2.col + 1) % gridSize]
+                    ];
+                } else if (pos1.col === pos2.col) {
+                    encryptedPair = [
+                        grid[((pos1.row + 1) % gridSize) * gridSize + pos1.col],
+                        grid[((pos2.row + 1) % gridSize) * gridSize + pos2.col]
+                    ];
+                } else {
+                    encryptedPair = [
+                        grid[pos1.row * gridSize + pos2.col],
+                        grid[pos2.row * gridSize + pos1.col]
+                    ];
+                }
+
+                ciphertext += encryptedPair.join('');
+
+                setTimeout(() => {
+                    highlightDigraph(char1, char2, encryptedPair);
+                    stepByStepDiv.innerHTML += `<div>Plaintext: <span class="plaintext-letter">${char1}</span> & <span class="plaintext-letter">${char2}</span> => Ciphertext: <span class="ciphertext-letter">${encryptedPair[0]}</span> & <span class="ciphertext-letter">${encryptedPair[1]}</span></div>`;
+                }, index * animationDelay);
+            });
+
+            setTimeout(() => {
+                resultDiv.innerHTML = `Ciphertext: ${ciphertext}`;
+            }, digraphs.length * animationDelay);
+        }
+
+        function decryptWithPlayfair() {
+            const inputText = document.getElementById('inputText').value.toUpperCase().replace(/J/g, 'I');
+            const keyword = document.getElementById('keyword').value.toUpperCase();
+            if (!inputText || !keyword) return;
+
+            const grid = createGrid(keyword);
+            displayGrid(grid);
+
+            const resultDiv = document.getElementById('result');
+            const stepByStepDiv = document.getElementById('step-by-step-result');
+            resultDiv.innerHTML = '';
+            stepByStepDiv.innerHTML = '';
+
+            const digraphs = createDigraphs(inputText);
+            let plaintext = '';
+
+            digraphs.forEach((pair, index) => {
+                const [char1, char2] = pair;
+                const pos1 = findPosition(char1, grid);
+                const pos2 = findPosition(char2, grid);
+
+                let decryptedPair;
+
+                if (pos1.row === pos2.row) {
+                    decryptedPair = [
+                        grid[pos1.row * gridSize + (pos1.col + gridSize - 1) % gridSize],
+                        grid[pos2.row * gridSize + (pos2.col + gridSize - 1) % gridSize]
+                    ];
+                } else if (pos1.col === pos2.col) {
+                    decryptedPair = [
+                        grid[((pos1.row + gridSize - 1) % gridSize) * gridSize + pos1.col],
+                        grid[((pos2.row + gridSize - 1) % gridSize) * gridSize + pos2.col]
+                    ];
+                } else {
+                    decryptedPair = [
+                        grid[pos1.row * gridSize + pos2.col],
+                        grid[pos2.row * gridSize + pos1.col]
+                    ];
+                }
+
+                plaintext += decryptedPair.join('');
+
+                setTimeout(() => {
+                    highlightDigraph(char1, char2, decryptedPair);
+                    stepByStepDiv.innerHTML += `<div>Ciphertext: <span class="ciphertext-letter">${char1}</span> & <span class="ciphertext-letter">${char2}</span> => Plaintext: <span class="plaintext-letter">${decryptedPair[0]}</span> & <span class="plaintext-letter">${decryptedPair[1]}</span></div>`;
+                }, index * animationDelay);
+            });
+
+            setTimeout(() => {
+                resultDiv.innerHTML = `Plaintext: ${plaintext}`;
+            }, digraphs.length * animationDelay);
+        }
+
+        function createDigraphs(text) {
+            const digraphs = [];
+            for (let i = 0; i < text.length; i++) {
+                const char1 = text[i];
+                const char2 = text[i + 1] && text[i + 1] !== char1 ? text[i + 1] : 'X';
+                digraphs.push([char1, char2]);
+                i++;
+            }
+            return digraphs;
+        }
+
+        function findPosition(letter, grid) {
+            const index = grid.indexOf(letter);
+            return {
+                row: Math.floor(index / gridSize),
+                col: index % gridSize
+            };
+        }
+
+        function highlightDigraph(char1, char2, encryptedPair) {
+            const cells = document.querySelectorAll('.grid-cell');
+            cells.forEach(cell => {
+                cell.classList.remove('active', 'transitioned');
+
+                if (cell.innerHTML === char1 || cell.innerHTML === char2 ||
+                    cell.innerHTML === encryptedPair[0] || cell.innerHTML === encryptedPair[1]) {
+                    cell.classList.add('active');
+                }
+            });
+
+            setTimeout(() => {
+                cells.forEach(cell => {
+                    if (cell.classList.contains('active')) {
+                        cell.classList.add('transitioned');
+                    }
+                });
+            }, animationDelay / 2);
+        }
+    </script>
+
+</body>
+
+</html>

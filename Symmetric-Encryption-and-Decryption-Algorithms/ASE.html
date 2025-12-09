@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES Cipher Diagram with Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+        
+        .container {
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #333;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        input,
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        .diagram-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .matrix {
+            display: grid;
+            grid-template-columns: repeat(4, 50px);
+            gap: 5px;
+            margin: 0 auto;
+        }
+        
+        .matrix-cell {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ddd;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            animation: fadeIn 0.5s ease forwards;
+        }
+        /* Fade-in animation */
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Transform animation for matrix cell update */
+        
+        @keyframes bounce {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        .step-by-step-result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 18px;
+            min-height: 50px;
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        .plaintext-output {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #e7f4fe;
+            border: 1px solid #cfe2ff;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>AES Cipher Diagram with Animation</h1>
+
+        <div class="input-section">
+            <label for="inputText">Enter Plaintext (16 Hex Characters):</label>
+            <input type="text" id="inputText" placeholder="Example: 00112233445566778899aabbccddeeff">
+
+            <label for="key">Enter Key (16 Hex Characters):</label>
+            <input type="text" id="key" placeholder="Example: 0f1571c947d9e8590cb7add6af7f6798">
+
+            <button onclick="generateRandomInput()">Generate Random Plaintext and Key</button>
+            <button onclick="aesEncrypt()">Encrypt with AES</button>
+        </div>
+
+        <div class="diagram-section">
+            <div>
+                <h2>Plaintext Matrix</h2>
+                <div class="matrix" id="plaintext-matrix"></div>
+            </div>
+            <div>
+                <h2>Key Matrix</h2>
+                <div class="matrix" id="key-matrix"></div>
+            </div>
+        </div>
+
+        <div class="step-by-step-result" id="step-by-step-result"></div>
+
+        <!-- Separate output box for the final encrypted result -->
+        <div class="plaintext-output" id="output-box" style="display: none;">
+            <h2>Encrypted Output</h2>
+            <div class="matrix" id="encrypted-matrix"></div>
+        </div>
+    </div>
+
+    <script>
+        // Function to generate a random 16-byte (32-character) hexadecimal string
+        function generateRandomHex(size) {
+            let result = '';
+            const hexChars = '0123456789abcdef';
+            for (let i = 0; i < size; i++) {
+                result += hexChars[Math.floor(Math.random() * 16)];
+            }
+            return result;
+        }
+
+        // Function to generate random plaintext and key, and set them in the input fields
+        function generateRandomInput() {
+            const randomPlaintext = generateRandomHex(32);
+            const randomKey = generateRandomHex(32);
+            document.getElementById('inputText').value = randomPlaintext;
+            document.getElementById('key').value = randomKey;
+        }
+
+        // Initialize matrices
+        function createMatrix(containerId, data) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            data.forEach(byte => {
+                const cell = document.createElement('div');
+                cell.className = 'matrix-cell';
+                cell.innerText = byte.toUpperCase();
+                container.appendChild(cell);
+            });
+        }
+
+        // Function to split input into 4x4 matrix format
+        function hexToMatrix(hexString) {
+            return hexString.match(/.{1,2}/g);
+        }
+
+        // Main AES encryption flow
+        function aesEncrypt() {
+            const plaintext = document.getElementById('inputText').value;
+            const key = document.getElementById('key').value;
+
+            if (plaintext.length !== 32 || key.length !== 32) {
+                alert("Please enter exactly 16 hexadecimal characters for both plaintext and key.");
+                return;
+            }
+
+            // Display input matrices
+            const plaintextMatrix = hexToMatrix(plaintext);
+            const keyMatrix = hexToMatrix(key);
+
+            createMatrix('plaintext-matrix', plaintextMatrix);
+            createMatrix('key-matrix', keyMatrix);
+
+            let stepByStep = document.getElementById('step-by-step-result');
+            stepByStep.innerHTML = "<h3>Encryption Steps:</h3>";
+
+            // Step 1: Initial AddRoundKey
+            stepByStep.innerHTML += `<div>1. Initial AddRoundKey with the key</div>`;
+            addRoundKey(plaintextMatrix, keyMatrix);
+            createMatrix('plaintext-matrix', plaintextMatrix);
+
+            // Mocked steps to demonstrate each AES round
+            for (let round = 1; round <= 10; round++) {
+                setTimeout(() => {
+                    stepByStep.innerHTML += `<div>${round + 1}. Round ${round} transformations:</div>`;
+                    subBytes(plaintextMatrix);
+                    createMatrix('plaintext-matrix', plaintextMatrix); // Update with animations
+                    shiftRows(plaintextMatrix);
+                    createMatrix('plaintext-matrix', plaintextMatrix); // Update with animations
+                    if (round < 10) {
+                        mixColumns(plaintextMatrix);
+                        createMatrix('plaintext-matrix', plaintextMatrix); // Update with animations
+                    }
+                    addRoundKey(plaintextMatrix, keyMatrix);
+                    createMatrix('plaintext-matrix', plaintextMatrix); // Update with animations
+
+                    // If it's the last round, display the encrypted output
+                    if (round === 10) {
+                        displayEncryptedOutput(plaintextMatrix);
+                    }
+                }, round * 1000);
+            }
+        }
+
+        // Mock implementations for AES transformations
+        function addRoundKey(matrix, keyMatrix) {
+            for (let i = 0; i < matrix.length; i++) {
+                matrix[i] = (parseInt(matrix[i], 16) ^ parseInt(keyMatrix[i], 16)).toString(16).padStart(2, '0');
+            }
+        }
+
+        function subBytes(matrix) {
+            matrix.forEach((_, i) => {
+                matrix[i] = (parseInt(matrix[i], 16) + 1).toString(16).padStart(2, '0'); // Mock transformation
+                document.querySelectorAll('.matrix-cell')[i].style.animation = "bounce 0.3s forwards"; // Add bounce effect
+            });
+        }
+
+        function shiftRows(matrix) {
+            // Mock transformation: rotating elements
+            let temp = matrix.slice(0, 4);
+            for (let i = 0; i < 4; i++) {
+                matrix[i] = temp[(i + 1) % 4];
+            }
+        }
+
+        function mixColumns(matrix) {
+            // Mock transformation: mixing elements
+            let temp = matrix.slice();
+            for (let i = 0; i < 4; i++) {
+                matrix[i] = temp[(i + 2) % 4]; // Rotate for mock
+            }
+        }
+
+        function displayEncryptedOutput(matrix) {
+            const outputBox = document.getElementById('output-box');
+            const encryptedMatrix = document.getElementById('encrypted-matrix');
+            encryptedMatrix.innerHTML = ''; // Clear previous output
+            matrix.forEach(byte => {
+                const cell = document.createElement('div');
+                cell.className = 'matrix-cell';
+                cell.innerText = byte.toUpperCase();
+                encryptedMatrix.appendChild(cell);
+            });
+            outputBox.style.display = 'block'; // Show the output box
+        }
+    </script>
+</body>
+
+</html>

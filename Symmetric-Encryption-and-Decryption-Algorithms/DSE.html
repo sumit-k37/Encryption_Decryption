@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DES Cipher Diagram with Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+        
+        .container {
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #333;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        input,
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        .diagram-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .matrix {
+            display: grid;
+            grid-template-columns: repeat(4, 50px);
+            gap: 5px;
+            margin: 0 auto;
+        }
+        
+        .matrix-cell {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ddd;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+        
+        .step-by-step-result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 18px;
+            min-height: 50px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>DES Cipher Diagram with Animation</h1>
+
+        <div class="input-section">
+            <label for="inputText">Enter Plaintext (16 Hex Characters):</label>
+            <input type="text" id="inputText" placeholder="Example: 0123456789abcdef">
+
+            <label for="key">Enter Key (16 Hex Characters):</label>
+            <input type="text" id="key" placeholder="Example: 133457799bbcdff1">
+
+            <button onclick="generateRandomInput()">Generate Random Plaintext and Key</button>
+            <button onclick="desEncrypt()">Encrypt with DES</button>
+        </div>
+
+        <div class="diagram-section">
+            <div>
+                <h2>Plaintext Matrix</h2>
+                <div class="matrix" id="plaintext-matrix"></div>
+            </div>
+            <div>
+                <h2>Key Matrix</h2>
+                <div class="matrix" id="key-matrix"></div>
+            </div>
+        </div>
+
+        <div class="step-by-step-result" id="step-by-step-result"></div>
+    </div>
+
+    <script>
+        // Generates a random 16-character hexadecimal string for plaintext or key input.
+        function generateRandomHex(size) {
+            let result = '';
+            const hexChars = '0123456789abcdef';
+            for (let i = 0; i < size; i++) {
+                result += hexChars[Math.floor(Math.random() * 16)];
+            }
+            return result;
+        }
+
+        // Sets generated random values to plaintext and key input fields.
+        function generateRandomInput() {
+            const randomPlaintext = generateRandomHex(16);
+            const randomKey = generateRandomHex(16);
+            document.getElementById('inputText').value = randomPlaintext;
+            document.getElementById('key').value = randomKey;
+        }
+
+        // Populates the matrix display with formatted input data
+        function createMatrix(containerId, data) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            data.forEach(byte => {
+                const cell = document.createElement('div');
+                cell.className = 'matrix-cell';
+                cell.innerText = byte.toUpperCase();
+                container.appendChild(cell);
+            });
+        }
+
+        // Converts 16-character hex string into 4x4 byte matrix format
+        function hexToMatrix(hexString) {
+            return hexString.match(/.{1,2}/g);
+        }
+
+        // Main function to animate DES encryption steps with explanations for each transformation
+        function desEncrypt() {
+            const plaintext = document.getElementById('inputText').value;
+            const key = document.getElementById('key').value;
+
+            if (plaintext.length !== 16 || key.length !== 16) {
+                alert("Please enter exactly 16 hexadecimal characters for both plaintext and key.");
+                return;
+            }
+
+            const plaintextMatrix = hexToMatrix(plaintext);
+            const keyMatrix = hexToMatrix(key);
+
+            createMatrix('plaintext-matrix', plaintextMatrix);
+            createMatrix('key-matrix', keyMatrix);
+
+            const stepByStepDiv = document.getElementById('step-by-step-result');
+            stepByStepDiv.innerHTML = "<h3>Encryption Steps:</h3>";
+
+            // Step 1: Initial Permutation (IP)
+            stepByStepDiv.innerHTML += `<div><strong>1. Initial Permutation (IP):</strong> Reorders plaintext bits.</div>`;
+            initialPermutation(plaintextMatrix);
+            createMatrix('plaintext-matrix', plaintextMatrix);
+
+            // DES encryption - 16 rounds of transformations
+            for (let round = 1; round <= 16; round++) {
+                setTimeout(() => {
+                    stepByStepDiv.innerHTML += `<div><strong>Round ${round} transformations:</strong> Expansion, S-Box substitution, Permutation, and XOR with Key</div>`;
+
+                    // Expansion Permutation
+                    stepByStepDiv.innerHTML += `<div>- <em>Expansion Permutation:</em> Expands and rearranges bits to add diffusion.</div>`;
+                    expansionPermutation(plaintextMatrix);
+                    createMatrix('plaintext-matrix', plaintextMatrix);
+
+                    // S-Box Substitution
+                    stepByStepDiv.innerHTML += `<div>- <em>S-Box Substitution:</em> Substitutes values using a mock S-box.</div>`;
+                    sBoxSubstitution(plaintextMatrix);
+                    createMatrix('plaintext-matrix', plaintextMatrix);
+
+                    // Permutation
+                    stepByStepDiv.innerHTML += `<div>- <em>Permutation:</em> Reorders data to further enhance diffusion.</div>`;
+                    permutation(plaintextMatrix);
+                    createMatrix('plaintext-matrix', plaintextMatrix);
+
+                    // XOR with Key
+                    stepByStepDiv.innerHTML += `<div>- <em>XOR with Key:</em> Combines data with the key for increased security.</div>`;
+                    xorWithKey(plaintextMatrix, keyMatrix);
+                    createMatrix('plaintext-matrix', plaintextMatrix);
+                }, round * 1000);
+            }
+
+            // Step 17: Final Permutation (FP)
+            setTimeout(() => {
+                stepByStepDiv.innerHTML += `<div><strong>17. Final Permutation (FP):</strong> Reorders final data to complete encryption.</div>`;
+                finalPermutation(plaintextMatrix);
+                createMatrix('plaintext-matrix', plaintextMatrix);
+
+                // Display final encrypted result
+                stepByStepDiv.innerHTML += `<div><strong>Final Output:</strong> ${plaintextMatrix.join('')}</div>`;
+            }, 17000);
+        }
+
+        // DES Step Functions
+
+        // Initial Permutation (IP) - Mock reverse to reorder bits initially
+        function initialPermutation(matrix) {
+            matrix.reverse();
+        }
+
+        // Expansion Permutation - Increases data length and randomizes data
+        function expansionPermutation(matrix) {
+            matrix.forEach((_, i) => {
+                matrix[i] = (parseInt(matrix[i], 16) ^ 0xf).toString(16).padStart(2, '0');
+            });
+        }
+
+        // S-Box Substitution - Mock transformation that adds simple substitution
+        function sBoxSubstitution(matrix) {
+            matrix.forEach((_, i) => {
+                matrix[i] = (parseInt(matrix[i], 16) + 3).toString(16).padStart(2, '0');
+            });
+        }
+
+        // Permutation - Sorts elements as a mock permutation for bit reordering
+        function permutation(matrix) {
+            matrix.sort();
+        }
+
+        // XOR with Key - Mixes data and key values by XOR operation for security
+        function xorWithKey(matrix, keyMatrix) {
+            for (let i = 0; i < matrix.length; i++) {
+                matrix[i] = (parseInt(matrix[i], 16) ^ parseInt(keyMatrix[i], 16)).toString(16).padStart(2, '0');
+            }
+        }
+
+        // Final Permutation (FP) - Mock reverse for final bit reordering
+        function finalPermutation(matrix) {
+            matrix.reverse();
+        }
+    </script>
+</body>
+
+</html>
